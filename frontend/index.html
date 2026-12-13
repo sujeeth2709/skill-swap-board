@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skill Swap Board</title>
+  <meta name="description" content="Trade a skill you have for one you want to learn with other students.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <a class="brand" href="#board" aria-label="Skill Swap Board home">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <rect x="1" y="5" width="17" height="17" rx="5" fill="#086460"/>
+        <rect x="14" y="10" width="17" height="17" rx="5" fill="#6B2F8A" fill-opacity=".92"/>
+      </svg>
+      <span>Skill Swap</span>
+    </a>
+    <nav id="nav" aria-label="Main">
+      <a href="#board" data-view="board">Board</a>
+      <a href="#mine" data-view="mine">My posts</a>
+      <a href="#requests" data-view="requests">Requests<span class="badge" id="badge" hidden>0</span></a>
+    </nav>
+    <div id="account"></div>
+  </header>
+
+  <main id="main">
+    <!-- BOARD -->
+    <section id="view-board" class="view" hidden>
+      <div class="intro">
+        <div>
+          <h1>Trade a skill you have for one you want.</h1>
+          <p>Post what you can teach and what you want to learn. Other students send a swap request, and you choose who to meet.</p>
+        </div>
+        <button class="btn primary" data-action="new-post">Post a skill</button>
+      </div>
+
+      <form class="filters" id="filters" role="search" aria-label="Filter posts">
+        <label class="field grow">
+          <span>Search</span>
+          <input type="search" id="f-q" placeholder="Try &quot;guitar&quot;, &quot;Python&quot; or a name" maxlength="80">
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select id="f-category"><option value="">All categories</option></select>
+        </label>
+        <label class="field">
+          <span>Format</span>
+          <select id="f-mode">
+            <option value="">Any format</option>
+            <option value="online">Online</option>
+            <option value="in-person">In person</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <select id="f-status">
+            <option value="open">Open</option>
+            <option value="closed">Closed</option>
+            <option value="all">All</option>
+          </select>
+        </label>
+      </form>
+
+      <p class="count" id="board-count" aria-live="polite"></p>
+      <div class="grid" id="board"></div>
+      <div class="more"><button class="btn" id="btn-more" data-action="load-more" hidden>Show more</button></div>
+    </section>
+
+    <!-- MY POSTS -->
+    <section id="view-mine" class="view" hidden>
+      <div class="view-head">
+        <h1>My posts</h1>
+        <button class="btn primary" data-action="new-post">Post a skill</button>
+      </div>
+      <div class="grid" id="mine-list"></div>
+    </section>
+
+    <!-- REQUESTS -->
+    <section id="view-requests" class="view" hidden>
+      <div class="view-head"><h1>Swap requests</h1></div>
+      <div class="tabs" role="tablist" aria-label="Request direction">
+        <button role="tab" class="tab" data-action="req-tab" data-box="received" aria-selected="true">Received</button>
+        <button role="tab" class="tab" data-action="req-tab" data-box="sent" aria-selected="false">Sent</button>
+      </div>
+      <div class="stack" id="req-list"></div>
+    </section>
+  </main>
+
+  <footer class="foot">Built for the ACM Student Chapter Web SIG recruitment task.</footer>
+
+  <!-- DIALOGS -->
+  <dialog id="dlg-auth" aria-labelledby="auth-title">
+    <div class="dlg-inner">
+      <div class="dlg-head">
+        <h2 id="auth-title">Log in</h2>
+        <button class="icon-btn" data-action="close-dialog" aria-label="Close">&times;</button>
+      </div>
+      <div class="tabs small" role="tablist">
+        <button role="tab" class="tab" data-action="auth-tab" data-mode="login" aria-selected="true">Log in</button>
+        <button role="tab" class="tab" data-action="auth-tab" data-mode="register" aria-selected="false">Create account</button>
+      </div>
+      <form id="form-auth" novalidate>
+        <label class="field" data-only="register"><span>Name</span><input name="name" autocomplete="name" maxlength="80"></label>
+        <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+        <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="72" required></label>
+        <label class="field" data-only="register"><span>Short bio (optional)</span><input name="bio" maxlength="300"></label>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn primary block" type="submit">Log in</button>
+        <p class="hint" id="auth-hint">Demo account: aarav@example.com / Password123</p>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-post" aria-labelledby="post-title" class="wide">
+    <div class="dlg-inner" id="post-body"></div>
+  </dialog>
+
+  <dialog id="dlg-form" aria-labelledby="form-title" class="wide">
+    <div class="dlg-inner">
+      <div class="dlg-head">
+        <h2 id="form-title">Post a skill</h2>
+        <button class="icon-btn" data-action="close-dialog" aria-label="Close">&times;</button>
+      </div>
+      <form id="form-post" novalidate>
+        <label class="field"><span>Title</span><input name="title" maxlength="120" required placeholder="e.g. Guitar chords for DSA help"></label>
+        <div class="two">
+          <label class="field offer-field"><span>I can teach</span><input name="offering" maxlength="80" required placeholder="Guitar"></label>
+          <label class="field want-field"><span>I want to learn</span><input name="seeking" maxlength="80" required placeholder="Data structures"></label>
+        </div>
+        <div class="two">
+          <label class="field"><span>Category</span><select name="category" id="pf-category" required></select></label>
+          <label class="field"><span>Format</span>
+            <select name="mode">
+              <option value="either">Online or in person</option>
+              <option value="online">Online</option>
+              <option value="in-person">In person</option>
+            </select>
+          </label>
+        </div>
+        <label class="field"><span>When are you free?</span><input name="availability" maxlength="120" placeholder="Weekday evenings"></label>
+        <label class="field"><span>Details</span><textarea name="description" rows="4" maxlength="1000" placeholder="What can you cover, and what would you like help with?"></textarea></label>
+        <label class="field" id="pf-status-wrap" hidden><span>Status</span>
+          <select name="status"><option value="open">Open to requests</option><option value="closed">Closed</option></select>
+        </label>
+        <p class="form-error" role="alert" hidden></p>
+        <div class="actions">
+          <button class="btn" type="button" data-action="close-dialog">Cancel</button>
+          <button class="btn primary" type="submit" id="pf-submit">Publish post</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-edit-req" aria-labelledby="edit-req-title">
+    <div class="dlg-inner">
+      <div class="dlg-head">
+        <h2 id="edit-req-title">Edit your message</h2>
+        <button class="icon-btn" data-action="close-dialog" aria-label="Close">&times;</button>
+      </div>
+      <form id="form-edit-req" novalidate>
+        <label class="field"><span>Message</span><textarea name="message" rows="4" maxlength="500" required></textarea></label>
+        <p class="form-error" role="alert" hidden></p>
+        <div class="actions">
+          <button class="btn" type="button" data-action="close-dialog">Cancel</button>
+          <button class="btn primary" type="submit">Save message</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-confirm" aria-labelledby="confirm-title">
+    <div class="dlg-inner">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="actions">
+        <button class="btn" id="confirm-cancel" type="button">Cancel</button>
+        <button class="btn danger" id="confirm-ok" type="button">Confirm</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
