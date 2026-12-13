@@ -169,5 +169,6 @@ Free Render services sleep when idle, so the first request after a pause can tak
 - [x] Responsive layout
 - [ ] Deployment (follow the steps above, then paste your live URLs here)
 
-Live frontend: _add your Vercel URL_
-Live API: _add your Render URL_
+Live frontend: https://skill-swap-board-frontend.vercel.app
+Live API: https://skill-swap-board-production.up.railway.app
+
